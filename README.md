@@ -27,7 +27,7 @@ suites/<suiteId>/
 | --- | --- | --- |
 | `veydeck.host-scanner` | `tools` | 网段主机扫描和常用端口探测。 |
 | `veydeck.packet` | `tools` | PCAP 流量解析、统计展示和数据包构造。 |
-| `veydeck.protocol-simulation` | `tools` | 仿真 19 种协议的握手、服务身份与探测响应，并查看审计事件与整实例抓包。 |
+| `veydeck.protocol-simulation` | `tools` | 仿真 19 种协议，提供基础蜜罐、协议认证、交互审计和整实例抓包。 |
 
 ## 套件包
 

@@ -2,9 +2,9 @@ kind: ComposeSuite
 metadata:
   suiteId: veydeck.protocol-simulation
   slug: protocol-simulation
-  version: 0.1.0-alpha.2
+  version: 0.1.0-alpha.3
   name: 协议仿真
-  summary: 仿真 19 种协议的握手、服务身份与探测响应，集中查看审计事件与整实例抓包。
+  summary: 仿真 19 种协议，提供基础蜜罐、协议认证、交互审计和整实例抓包。
   icon: assets/suite-icon.png
   minVeydeckVersion: 0.1.0-alpha.1
   category: tools
@@ -17,7 +17,7 @@ runtime:
   composeFile: compose.yaml
   projectNameTemplate: veydeck-{slug}
   images:
-    - veydeck/protocol-simulation-engine:0.1.0-alpha.2
+    - veydeck/protocol-simulation-engine:0.1.0-alpha.3
   network:
     name: veydeck-suite-network
     external: true
@@ -56,7 +56,7 @@ i18n:
     en-US:
       metadata:
         name: Protocol Simulation
-        summary: Simulate handshakes, service identities, and discovery responses for 19 protocols with audit events and whole-workload capture.
+        summary: Simulate 19 protocols with baseline honeypot services, protocol authentication, interaction auditing, and whole-workload capture.
       appEntries:
         main:
           title: Protocol Simulation
