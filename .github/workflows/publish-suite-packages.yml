@@ -113,6 +113,9 @@ jobs:
             exit 1
           fi
 
+      - name: Install manifest validator dependency
+        run: python3 -m pip install PyYAML==6.0.3
+
       - name: Package suite
         run: ./scripts/package.sh "${{ steps.suite.outputs.suite_dir }}"
 

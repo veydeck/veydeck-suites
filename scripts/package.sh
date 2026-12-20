@@ -36,6 +36,8 @@ if [ ! -f "$SUITE_DIR/compose.yaml" ]; then
     exit 1
 fi
 
+python3 "$BASE_DIR/scripts/check-entry-https.py" "$SUITE_DIR"
+
 # Parse suiteId, slug, version, and icon from suite.yaml
 SUITE_ID=$(grep -E '^[[:space:]]*suiteId:' "$SUITE_DIR/suite.yaml" | head -n 1 | awk '{print $2}' | tr -d '\r"')
 SUITE_SLUG=$(grep -E '^[[:space:]]*slug:' "$SUITE_DIR/suite.yaml" | head -n 1 | awk '{print $2}' | tr -d '\r"')
