@@ -13,6 +13,7 @@ on:
         options:
           - all
           - host-scanner
+          - http-test
           - packet
           - protocol-simulation
           - websites
@@ -34,9 +35,9 @@ jobs:
         run: |
           case "$RELEASE_SUITE" in
             all)
-              echo 'suites=["host-scanner","packet","protocol-simulation","websites"]' >> "$GITHUB_OUTPUT"
+              echo 'suites=["host-scanner","http-test","packet","protocol-simulation","websites"]' >> "$GITHUB_OUTPUT"
               ;;
-            host-scanner|packet|protocol-simulation|websites)
+            host-scanner|http-test|packet|protocol-simulation|websites)
               echo "suites=[\"$RELEASE_SUITE\"]" >> "$GITHUB_OUTPUT"
               ;;
             *)
@@ -65,6 +66,9 @@ jobs:
           case "$RELEASE_SUITE" in
             host-scanner)
               SUITE_DIR="suites/veydeck.host-scanner"
+              ;;
+            http-test)
+              SUITE_DIR="suites/veydeck.http-test"
               ;;
             packet)
               SUITE_DIR="suites/veydeck.packet"
