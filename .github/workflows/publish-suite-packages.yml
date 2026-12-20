@@ -12,6 +12,7 @@ on:
         type: choice
         options:
           - all
+          - host-checkup
           - host-scanner
           - http-test
           - packet
@@ -35,9 +36,9 @@ jobs:
         run: |
           case "$RELEASE_SUITE" in
             all)
-              echo 'suites=["host-scanner","http-test","packet","protocol-simulation","websites"]' >> "$GITHUB_OUTPUT"
+              echo 'suites=["host-checkup","host-scanner","http-test","packet","protocol-simulation","websites"]' >> "$GITHUB_OUTPUT"
               ;;
-            host-scanner|http-test|packet|protocol-simulation|websites)
+            host-checkup|host-scanner|http-test|packet|protocol-simulation|websites)
               echo "suites=[\"$RELEASE_SUITE\"]" >> "$GITHUB_OUTPUT"
               ;;
             *)
@@ -64,6 +65,9 @@ jobs:
         shell: bash
         run: |
           case "$RELEASE_SUITE" in
+            host-checkup)
+              SUITE_DIR="suites/veydeck.host-checkup"
+              ;;
             host-scanner)
               SUITE_DIR="suites/veydeck.host-scanner"
               ;;

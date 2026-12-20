@@ -1,0 +1,35 @@
+services:
+  veydeck-host-checkup:
+    image: veydeck/host-checkup:0.1.0-alpha.1
+    user: "10001:10001"
+    init: true
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 96
+    labels:
+      veydeck.owner: suite
+      veydeck.suite.id: veydeck.host-checkup
+      veydeck.service.role: web
+    expose:
+      - "8080"
+    networks:
+      - veydeck-suite-network
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          test "$$(curl --noproxy '*' --silent --show-error --output /dev/null --write-out '%{http_code}'
+          --cacert "$${VEYDECK_ENTRY_TLS_CA_FILE}"
+          --resolve "$${VEYDECK_ENTRY_TLS_SERVER_NAME}:8080:127.0.0.1"
+          "https://$${VEYDECK_ENTRY_TLS_SERVER_NAME}:8080/health")" = 200
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+networks:
+  veydeck-suite-network:
+    external: true
+    name: veydeck-suite-network
