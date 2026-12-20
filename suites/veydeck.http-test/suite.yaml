@@ -29,7 +29,7 @@ services:
   - name: veydeck-http-test
     role: web
     health:
-      type: http
+      type: https
       path: /health
       port: 8080
 

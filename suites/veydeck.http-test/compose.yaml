@@ -24,7 +24,13 @@ services:
     volumes:
       - veydeck-http-test-data:/data
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      test:
+        - CMD-SHELL
+        - >-
+          test "$$(curl --noproxy '*' --silent --show-error --output /dev/null --write-out '%{http_code}'
+          --cacert "$${VEYDECK_ENTRY_TLS_CA_FILE}"
+          --resolve "$${VEYDECK_ENTRY_TLS_SERVER_NAME}:8080:127.0.0.1"
+          "https://$${VEYDECK_ENTRY_TLS_SERVER_NAME}:8080/health")" = 200
       interval: 15s
       timeout: 5s
       retries: 3
