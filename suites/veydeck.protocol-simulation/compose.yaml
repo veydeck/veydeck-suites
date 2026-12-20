@@ -1,6 +1,6 @@
 services:
   veydeck-protocol-simulation:
-    image: veydeck/protocol-simulation:0.1.0-alpha.3
+    image: veydeck/protocol-simulation:0.1.0-alpha.4
     container_name: veydeck-protocol-simulation
     init: true
     restart: "no"
@@ -8,8 +8,8 @@ services:
       PORT: "8080"
       VEYDECK_SUITE_DATA_DIR: /data
       VEYDECK_FRONTEND_DIR: /app/public
-      VEYDECK_SIM_ENGINE_IMAGE: veydeck/protocol-simulation-engine:0.1.0-alpha.3
-      VEYDECK_SIM_CALLBACK_URL: http://veydeck-protocol-simulation:8080/internal/events
+      VEYDECK_SIM_ENGINE_IMAGE: veydeck/protocol-simulation-engine:0.1.0-alpha.4
+      VEYDECK_SIM_CALLBACK_URL: https://veydeck-protocol-simulation:8080/internal/events
     labels:
       veydeck.owner: suite
       veydeck.suite.id: veydeck.protocol-simulation
@@ -21,7 +21,13 @@ services:
     volumes:
       - veydeck-protocol-simulation-data:/data
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8080/health || exit 1"]
+      test:
+        - CMD-SHELL
+        - >-
+          test "$$(curl --noproxy '*' --silent --show-error --output /dev/null --write-out '%{http_code}'
+          --cacert "$${VEYDECK_ENTRY_TLS_CA_FILE}"
+          --resolve "$${VEYDECK_ENTRY_TLS_SERVER_NAME}:8080:127.0.0.1"
+          "https://$${VEYDECK_ENTRY_TLS_SERVER_NAME}:8080/health")" = 200
       interval: 15s
       timeout: 5s
       retries: 3
