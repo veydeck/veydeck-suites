@@ -2,8 +2,8 @@ kind: ComposeSuite
 metadata:
   suiteId: veydeck.websites
   slug: websites
-  version: 0.1.0-alpha.2
-  minVeydeckVersion: 0.1.0-alpha.1
+  version: 0.1.0-alpha.3
+  minVeydeckVersion: 0.1.0-alpha.5
   name: 网站管理
   summary: 部署静态网站与反向代理，提供证书管理、网站目录导航和独立日志。
   icon: assets/suite-icon.png
@@ -22,6 +22,11 @@ runtime:
   agent:
     services: [manager]
     capabilities: [services.control, operation-logs.write]
+
+services:
+  - name: manager
+    role: web
+    health: {type: https, path: /health, port: 8080}
 
 appEntries:
   - id: main
