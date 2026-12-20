@@ -1,0 +1,42 @@
+services:
+  veydeck-http-test:
+    image: veydeck/http-test:0.1.0-alpha.1
+    container_name: veydeck-http-test
+    init: true
+    restart: "no"
+    stop_grace_period: 15s
+    environment:
+      PORT: "8080"
+      VEYDECK_SUITE_DATA_DIR: /data
+      VEYDECK_FRONTEND_DIR: /app/public
+      HTTP_TEST_NODE_LABEL: ${HTTP_TEST_NODE_LABEL:-}
+      HTTP_TEST_MAX_CONCURRENCY: ${HTTP_TEST_MAX_CONCURRENCY:-32}
+      HTTP_TEST_MAX_DURATION_SECS: ${HTTP_TEST_MAX_DURATION_SECS:-300}
+      HTTP_TEST_MAX_RPS: ${HTTP_TEST_MAX_RPS:-100}
+    labels:
+      veydeck.owner: suite
+      veydeck.suite.id: veydeck.http-test
+      veydeck.service.role: web
+    expose:
+      - "8080"
+    networks:
+      - veydeck-suite-network
+    volumes:
+      - veydeck-http-test-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  veydeck-http-test-data:
+    name: veydeck-http-test-data
+    labels:
+      veydeck.owner: suite
+
+networks:
+  veydeck-suite-network:
+    external: true
+    name: veydeck-suite-network
