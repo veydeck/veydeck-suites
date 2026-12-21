@@ -131,3 +131,18 @@ suites/<suiteId>/CHANGELOG.md
 | `operation-logs.write` | 向平台提交关键业务操作及终态事件。 |
 
 `operation-logs.write` 只允许后端服务使用。Agent 根据实例令牌确定 suite ID、instance ID 和节点来源；套件不得声明平台用户名，也不得上报密码、令牌、命令、环境变量或业务内容正文。查询、进度和界面偏好不进入操作日志。
+
+## 官方套件索引
+
+主控从 [GitHub Pages](https://veydeck.github.io/veydeck-suites/index.json) 读取目录，并用预置的 Ed25519 公钥校验 [分离签名](https://veydeck.github.io/veydeck-suites/index.json.sig)。版本包仍保存在 GitHub Releases。预发布版本只在主控明确加入测试通道后展示。
+
+发布套件工作流结束或 Release 变更后，`Publish Suite Index` 会重新遍历已发布的资产。维护者也可以在 main 分支手动运行该工作流。生成器按套件聚合版本，核对标签、清单、资产大小与 GitHub SHA-256，跳过历史 HTTP 入口。目录中的图标随索引签名，同时在 `icons/<suiteId>.png` 提供独立文件。
+
+仓库 Pages 使用 GitHub Actions 部署。签名私钥仅由签名步骤从 Actions Secret `SUITE_INDEX_SIGNING_KEY` 读取。签名与 `scripts/index-public.pem` 不匹配、资产校验失败或目录为空时，工作流停止发布，原有站点保持可用。轮换密钥前需协调主控信任公钥的更新。
+
+可在已安装 GitHub CLI 和 PyYAML 的环境中生成未签名预览。预览不需要签名密钥。
+
+```bash
+gh api --paginate --slurp 'repos/veydeck/veydeck-suites/releases?per_page=100' > /tmp/veydeck-releases.json
+python3 scripts/build-index.py /tmp/veydeck-releases.json site
+```

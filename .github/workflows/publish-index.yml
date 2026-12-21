@@ -1,0 +1,69 @@
+name: Publish Suite Index
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Publish Suite Packages]
+    branches: [main]
+    types: [completed]
+  release:
+    types: [published, edited, deleted, unpublished]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: official-suite-index
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      (github.event_name == 'release' ||
+       (github.ref == 'refs/heads/main' &&
+        (github.event_name != 'workflow_run' ||
+         github.event.workflow_run.head_repository.full_name == github.repository)))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Collect published releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+      - name: Validate packages and generate catalog
+        run: |
+          python3 -m pip install PyYAML==6.0.3
+          python3 scripts/build-index.py "$RUNNER_TEMP/releases.json" site
+      - name: Sign exact catalog bytes
+        env:
+          SIGNING_KEY: ${{ secrets.SUITE_INDEX_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          unset SIGNING_KEY
+          openssl pkeyutl -sign -rawin -inkey "$key" -in site/index.json -out "$RUNNER_TEMP/signature"
+          openssl pkeyutl -verify -rawin -pubin -inkey scripts/index-public.pem -in site/index.json -sigfile "$RUNNER_TEMP/signature"
+          openssl base64 -A -in "$RUNNER_TEMP/signature" -out site/index.json.sig
+          chmod 644 site/index.json.sig
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
