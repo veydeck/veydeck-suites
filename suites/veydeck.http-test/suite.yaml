@@ -2,7 +2,7 @@ kind: ComposeSuite
 metadata:
   suiteId: veydeck.http-test
   slug: http-test
-  version: 0.1.0-alpha.1
+  version: 0.1.0-alpha.2
   name: HTTP 测试
   summary: 调试 HTTP 请求，编排场景并执行压测。
   icon: assets/suite-icon.png
