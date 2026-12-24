@@ -72,7 +72,18 @@ compatibility:
 
 ## 发布
 
-`.vsp` 套件包通过 `Publish Suite Packages` workflow 发布到 GitHub Release。
+`.vsp` 套件包通过 GitHub Actions 的 `Publish Suite Packages` 发布。每次只选择一个 `套件代号:版本`，保留默认的“请选择套件”会跳过发布。运行名称示例为 `Publish websites:0.1.0-alpha.5 .vsp`。
+
+先确认对应镜像已经发布，再使用 Python 3 和 PyYAML 同步交付版本。以网站管理为例：
+
+```bash
+./set-version.sh websites 0.1.0-alpha.5
+./set-version.sh --check websites:0.1.0-alpha.5
+```
+
+第一条命令同步所选套件的 `metadata.version`、Compose 中的套件镜像标签和工作流下拉选项。协议仿真的管理镜像和引擎镜像一起更新。Nginx 等第三方镜像和最低平台版本保持不变。
+
+第二条命令只做校验。将上述文件和对应的版本日志一起提交后，再从所选分支发布。工作流会在打包前重复校验，版本不一致或已有同名 Release 时停止发布。
 
 发布标签按套件独立生成：
 

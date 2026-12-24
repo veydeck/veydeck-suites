@@ -6,11 +6,11 @@
 
 | 项目 | 版本或引用 |
 | --- | --- |
-| 套件版本 | `0.1.0-alpha.3` |
-| API/UI 镜像 | `veydeck/protocol-simulation:0.1.0-alpha.3` |
-| engine 镜像 | `veydeck/protocol-simulation-engine:0.1.0-alpha.3` |
+| 套件版本 | 以 `suite.yaml` 的 `metadata.version` 为准 |
+| API/UI 镜像 | `veydeck/protocol-simulation:<版本>` |
+| engine 镜像 | `veydeck/protocol-simulation-engine:<版本>` |
 
-`compose.yaml` 引用 API/UI 镜像，并通过 `VEYDECK_SIM_ENGINE_IMAGE` 指定 engine 镜像。engine 必须同时列入 `suite.yaml.runtime.images` 白名单。版本日志见 [CHANGELOG.md](CHANGELOG.md)。
+`compose.yaml` 引用 API/UI 镜像，并通过 `VEYDECK_SIM_ENGINE_IMAGE` 指定 engine 镜像。引擎镜像必须与 `suite.yaml` 的 `runtime.images` 白名单条目完全一致。版本日志见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 协议能力
 

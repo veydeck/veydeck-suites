@@ -1,6 +1,6 @@
 name: Publish Suite Packages
 
-run-name: "${{ inputs.suite }} .vsp"
+run-name: "Publish ${{ inputs.suite }} .vsp"
 
 on:
   workflow_dispatch:
@@ -8,104 +8,41 @@ on:
       suite:
         description: Suite package to publish
         required: true
-        default: all
+        default: 请选择套件
         type: choice
         options:
-          - all
-          - host-checkup
-          - host-scanner
-          - http-test
-          - packet
-          - protocol-simulation
-          - websites
+          - 请选择套件
+          - host-checkup:0.1.0-alpha.2
+          - host-scanner:0.1.0-alpha.3
+          - http-test:0.1.0-alpha.2
+          - packet:0.1.0-alpha.4
+          - protocol-simulation:0.1.0-alpha.5
+          - websites:0.1.0-alpha.4
 
 permissions:
   contents: write
 
 jobs:
-  resolve:
-    runs-on: ubuntu-latest
-    outputs:
-      suites: ${{ steps.suites.outputs.suites }}
-    steps:
-      - name: Resolve suites
-        id: suites
-        env:
-          RELEASE_SUITE: ${{ inputs.suite }}
-        shell: bash
-        run: |
-          case "$RELEASE_SUITE" in
-            all)
-              echo 'suites=["host-checkup","host-scanner","http-test","packet","protocol-simulation","websites"]' >> "$GITHUB_OUTPUT"
-              ;;
-            host-checkup|host-scanner|http-test|packet|protocol-simulation|websites)
-              echo "suites=[\"$RELEASE_SUITE\"]" >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo "Unsupported suite: $RELEASE_SUITE"
-              exit 1
-              ;;
-          esac
-
   publish:
-    needs: resolve
+    if: inputs.suite != '请选择套件'
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: ${{ fromJson(needs.resolve.outputs.suites) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Resolve suite package
+      - name: Install manifest validator dependency
+        run: python3 -m pip install PyYAML==6.0.3
+
+      - name: Validate selected suite and version
         id: suite
         env:
-          RELEASE_SUITE: ${{ matrix.suite }}
+          RELEASE_SUITE: ${{ inputs.suite }}
         shell: bash
         run: |
-          case "$RELEASE_SUITE" in
-            host-checkup)
-              SUITE_DIR="suites/veydeck.host-checkup"
-              ;;
-            host-scanner)
-              SUITE_DIR="suites/veydeck.host-scanner"
-              ;;
-            http-test)
-              SUITE_DIR="suites/veydeck.http-test"
-              ;;
-            packet)
-              SUITE_DIR="suites/veydeck.packet"
-              ;;
-            protocol-simulation)
-              SUITE_DIR="suites/veydeck.protocol-simulation"
-              ;;
-            websites)
-              SUITE_DIR="suites/veydeck.websites"
-              ;;
-            *)
-              echo "Unsupported suite: $RELEASE_SUITE"
-              exit 1
-              ;;
-          esac
-
-          SUITE_FILE="$SUITE_DIR/suite.yaml"
-
-          if [ ! -f "$SUITE_FILE" ]; then
-            echo "suite.yaml not found: $SUITE_FILE"
-            exit 1
-          fi
-
-          SUITE_ID="$(grep -E '^[[:space:]]*suiteId:' "$SUITE_FILE" | head -n 1 | awk '{print $2}' | tr -d '\r"')"
-          SUITE_VERSION="$(grep -E '^[[:space:]]*version:' "$SUITE_FILE" | head -n 1 | awk '{print $2}' | tr -d '\r"')"
-
-          if [ -z "$SUITE_ID" ] || [ -z "$SUITE_VERSION" ]; then
-            echo "Could not parse suiteId or version from $SUITE_FILE"
-            exit 1
-          fi
-
-          echo "suite_dir=$SUITE_DIR" >> "$GITHUB_OUTPUT"
-          echo "suite_id=$SUITE_ID" >> "$GITHUB_OUTPUT"
+          ./set-version.sh --check "$RELEASE_SUITE"
+          SUITE_ID="veydeck.${RELEASE_SUITE%%:*}"
+          SUITE_VERSION="${RELEASE_SUITE#*:}"
+          echo "suite_dir=suites/$SUITE_ID" >> "$GITHUB_OUTPUT"
           echo "tag=$SUITE_ID-$SUITE_VERSION" >> "$GITHUB_OUTPUT"
           echo "release_name=$SUITE_ID $SUITE_VERSION" >> "$GITHUB_OUTPUT"
           echo "asset=dist/$SUITE_ID-$SUITE_VERSION.vsp" >> "$GITHUB_OUTPUT"
@@ -120,9 +57,6 @@ jobs:
             echo "Release already exists: $RELEASE_TAG"
             exit 1
           fi
-
-      - name: Install manifest validator dependency
-        run: python3 -m pip install PyYAML==6.0.3
 
       - name: Package suite
         run: ./scripts/package.sh "${{ steps.suite.outputs.suite_dir }}"
