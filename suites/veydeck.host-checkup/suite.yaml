@@ -2,7 +2,7 @@ kind: ComposeSuite
 metadata:
   suiteId: veydeck.host-checkup
   slug: host-checkup
-  version: 0.1.0-alpha.1
+  version: 0.1.0-alpha.2
   name: 主机体检
   summary: 通过 SSH 只读检查 Linux 系统、服务与本机监听端口，导出 JSON 或 Markdown 报告。
   icon: assets/suite-icon.png
