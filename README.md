@@ -147,7 +147,7 @@ suites/<suiteId>/CHANGELOG.md
 
 主控从 [GitHub Pages](https://veydeck.github.io/veydeck-suites/index.json) 读取目录，并用预置的 Ed25519 公钥校验 [分离签名](https://veydeck.github.io/veydeck-suites/index.json.sig)。版本包仍保存在 GitHub Releases。预发布版本只在主控明确加入测试通道后展示。
 
-发布套件工作流结束或 Release 变更后，`Publish Suite Index` 会重新遍历已发布的资产。维护者也可以在 main 分支手动运行该工作流。生成器按套件聚合版本，核对标签、清单、资产大小与 GitHub SHA-256，跳过历史 HTTP 入口。目录中的图标随索引签名，同时在 `icons/<suiteId>.png` 提供独立文件。
+发布套件工作流结束或 Release 变更后，`Publish Suite Index` 会重新遍历已发布的资产。维护者也可以在 main 分支手动运行该工作流。生成器按套件聚合版本，核对标签、清单、资产大小与 GitHub SHA-256，跳过历史 HTTP 入口。每个套件按 SemVer 只收录最新正式版和高于它的最新预发布版。仅有预发布版时收录其中最高的一个。历史包仍可从 Releases 手动下载。最高版本的图标随索引签名，同时在 `icons/<suiteId>.png` 提供独立文件。
 
 仓库 Pages 使用 GitHub Actions 部署。签名私钥仅由签名步骤从 Actions Secret `SUITE_INDEX_SIGNING_KEY` 读取。签名与 `scripts/index-public.pem` 不匹配、资产校验失败或目录为空时，工作流停止发布，原有站点保持可用。轮换密钥前需协调主控信任公钥的更新。
 

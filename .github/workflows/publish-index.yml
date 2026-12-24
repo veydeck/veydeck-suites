@@ -37,6 +37,7 @@ jobs:
       - name: Validate packages and generate catalog
         run: |
           python3 -m pip install PyYAML==6.0.3
+          python3 -m unittest discover -s scripts -p test_build_index.py
           python3 scripts/build-index.py "$RUNNER_TEMP/releases.json" site
       - name: Sign exact catalog bytes
         env:

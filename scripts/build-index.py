@@ -9,7 +9,7 @@ import sys
 import tarfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any
+from typing import Any, NamedTuple
 
 import yaml
 
@@ -17,9 +17,7 @@ LIMIT = 50 * 1024 * 1024
 REPO = "veydeck/veydeck-suites"
 VERSION = r"(?:0|[1-9]\d*)"
 PRE = rf"(?:{VERSION}|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)"
-SEMVER = (
-    rf"{VERSION}\.{VERSION}\.{VERSION}(?:-{PRE}(?:\.{PRE})*)?(?:\+[\w-]+(?:\.[\w-]+)*)?"
-)
+SEMVER = rf"{VERSION}\.{VERSION}\.{VERSION}(?:-{PRE}(?:\.{PRE})*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"
 
 
 def read_package(path: Path) -> tuple[dict[str, Any], bytes] | None:
@@ -66,9 +64,27 @@ def read_package(path: Path) -> tuple[dict[str, Any], bytes] | None:
     return manifest, icon
 
 
+class Priority(NamedTuple):
+    """依次比较核心版本、正式发布标识和预发布标识，不比较构建元数据。"""
+
+    core: tuple[int, ...]
+    stable: bool
+    parts: tuple[tuple[int, int, str], ...]
+
+
+def precedence(version: str) -> Priority:
+    """按已验证的 SemVer 排序。数字标识低于文本，正式版高于同核心版本的预发布版。"""
+    core, _, pre = version.partition("+")[0].partition("-")
+    parts = tuple(
+        (0, int(part), "") if part.isdigit() else (1, 0, part)
+        for part in pre.split(".")
+    )
+    return Priority(tuple(map(int, core.split("."))), not pre, parts)
+
+
 def build(pages: list[list[dict[str, Any]]], output: Path, cache: Path) -> None:
-    """跨页聚合同一套件的版本，按发布时间选用最新图标，安装排序由主控负责。"""
-    suites: dict[str, dict[str, Any]] = {}
+    """跨页聚合同一套件的版本，每个通道只留下最高版本，图标与最高版本一致。"""
+    candidates: dict[str, dict[bool, tuple[Priority, dict[str, Any], bytes]]] = {}
     seen: set[str] = set()
     output.mkdir(parents=True, exist_ok=True)
     (output / "icons").mkdir(exist_ok=True)
@@ -127,25 +143,38 @@ def build(pages: list[list[dict[str, Any]]], output: Path, cache: Path) -> None:
             or tag != f"{suite_id}-{meta['version']}"
         ):
             raise ValueError("套件身份与发布标签不一致")
-        if suite_id not in suites:
-            (output / "icons" / f"{suite_id}.png").write_bytes(icon)
-            suites[suite_id] = {
+        entry = {
+            "manifest": manifest,
+            "tag": tag,
+            "asset": path.name,
+            "sizeBytes": asset["size"],
+            "sha256": checksum,
+            "publishedAt": release["published_at"],
+        }
+        # 只保留两份清单和图标，避免内存占用随历史发布次数增长。
+        priority = precedence(meta["version"])
+        channels = candidates.setdefault(suite_id, {})
+        previous = channels.get(priority.stable)
+        if previous is None or priority > previous[0]:
+            channels[priority.stable] = (priority, entry, icon)
+
+    suites: list[dict[str, Any]] = []
+    for suite_id, channels in sorted(candidates.items()):
+        # 正式版优先级最高时，不再列出比它旧的预发布版。
+        highest, entry, icon = max(channels.values(), key=lambda item: item[0])
+        versions = [entry]
+        if not highest.stable and True in channels:
+            versions.append(channels[True][1])
+        (output / "icons" / f"{suite_id}.png").write_bytes(icon)
+        suites.append(
+            {
                 "suiteId": suite_id,
                 "icon": "data:image/png;base64," + base64.b64encode(icon).decode(),
-                "versions": [],
-            }
-        suites[suite_id]["versions"].append(
-            {
-                "manifest": manifest,
-                "tag": tag,
-                "asset": path.name,
-                "sizeBytes": asset["size"],
-                "sha256": checksum,
-                "publishedAt": release["published_at"],
+                "versions": versions,
             }
         )
     body = json.dumps(
-        {"schemaVersion": 1, "suites": [suites[key] for key in sorted(suites)]},
+        {"schemaVersion": 1, "suites": suites},
         ensure_ascii=False,
         sort_keys=True,
         separators=(",", ":"),
