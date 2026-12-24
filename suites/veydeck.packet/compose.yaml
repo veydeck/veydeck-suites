@@ -1,6 +1,6 @@
 services:
   veydeck-packet:
-    image: veydeck/packet:0.1.0-alpha.3
+    image: veydeck/packet:0.1.0-alpha.4
     container_name: veydeck-packet
     restart: "no"
     labels:
