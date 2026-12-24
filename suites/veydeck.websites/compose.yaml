@@ -1,6 +1,7 @@
 services:
   manager:
-    image: veydeck/website:0.1.0-alpha.4
+    image: veydeck/website:0.1.0-alpha.5
+    container_name: veydeck-websites
     restart: "no"
     environment:
       VEYDECK_WEBSITE_DATA_DIR: /data
@@ -33,6 +34,7 @@ services:
 
   nginx:
     image: nginx:1.30.6-trixie
+    container_name: veydeck-websites-nginx
     restart: "no"
     network_mode: host
     read_only: true
