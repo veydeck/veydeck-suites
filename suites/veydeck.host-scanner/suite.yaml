@@ -2,7 +2,7 @@ kind: ComposeSuite
 metadata:
   suiteId: veydeck.host-scanner
   slug: host-scanner
-  version: 0.1.0-alpha.2
+  version: 0.1.0-alpha.3
   name: 主机扫描
   summary: 快速扫描指定 IPv4 网段，发现在线主机并查看常见端口的响应情况，适合用于资产发现和网络连通性确认。
   icon: assets/suite-icon.png
