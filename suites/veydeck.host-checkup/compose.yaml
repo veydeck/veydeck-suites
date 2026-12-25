@@ -1,6 +1,7 @@
 services:
   veydeck-host-checkup:
     image: veydeck/host-checkup:0.1.0-alpha.2
+    container_name: veydeck-host-checkup
     user: "10001:10001"
     init: true
     restart: "no"
