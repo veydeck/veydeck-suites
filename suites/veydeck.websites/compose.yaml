@@ -1,6 +1,6 @@
 services:
   manager:
-    image: veydeck/website:0.1.0-alpha.5
+    image: veydeck/website:0.1.0-alpha.6
     container_name: veydeck-websites
     restart: "no"
     environment:

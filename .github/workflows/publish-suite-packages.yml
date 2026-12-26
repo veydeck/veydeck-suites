@@ -17,7 +17,7 @@ on:
           - http-test:0.1.0-alpha.3
           - packet:0.1.0-alpha.5
           - protocol-simulation:0.1.0-alpha.6
-          - websites:0.1.0-alpha.5
+          - websites:0.1.0-alpha.6
 
 permissions:
   contents: write
