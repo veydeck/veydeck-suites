@@ -16,7 +16,7 @@ on:
           - host-scanner:0.1.0-alpha.4
           - http-test:0.1.0-alpha.3
           - packet:0.1.0-alpha.5
-          - protocol-simulation:0.1.0-alpha.5
+          - protocol-simulation:0.1.0-alpha.6
           - websites:0.1.0-alpha.5
 
 permissions:
