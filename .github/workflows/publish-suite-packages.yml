@@ -14,7 +14,7 @@ on:
           - 请选择套件
           - host-checkup:0.1.0-alpha.3
           - host-scanner:0.1.0-alpha.4
-          - http-test:0.1.0-alpha.2
+          - http-test:0.1.0-alpha.3
           - packet:0.1.0-alpha.4
           - protocol-simulation:0.1.0-alpha.5
           - websites:0.1.0-alpha.5

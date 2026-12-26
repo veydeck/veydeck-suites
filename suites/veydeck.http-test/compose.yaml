@@ -1,6 +1,6 @@
 services:
   veydeck-http-test:
-    image: veydeck/http-test:0.1.0-alpha.2
+    image: veydeck/http-test:0.1.0-alpha.3
     container_name: veydeck-http-test
     init: true
     restart: "no"
