@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2027-01-01
+
+- Initial release.
+
 ## [0.1.0-alpha.3] - 2026-12-26
 
 ### Added
